@@ -21,6 +21,10 @@ const fmt = n => (Math.round(n)||0).toLocaleString('fr-FR')+' €';
 const pc = n => (Math.round(n*1000)/10).toLocaleString('fr-FR')+' %';
 const clamp = (x,a,b) => Math.min(Math.max(x,a),b);
 let S = {...D}, P = Object.fromEntries(PD.map(p=>[p[0],p[2]]));
+let AT={};
+try{AT=JSON.parse(localStorage.getItem('eisoc-at')||'{}')||{};}catch(e){}
+const G=k=>k==='eir'?'ei':k, after=r=>AT[G(r.k)]!==false, shown=r=>after(r)?r.net:r.net+r.irt;
+const atBox=r=>`<label class="chk at"><input type="checkbox" data-at="${G(r.k)}" ${after(r)?'checked':''}> Après impôt sur le revenu</label>`;
 try{const s=JSON.parse(localStorage.getItem('eisoc-in')||'null'); if(s) S={...D,...s}; const p=JSON.parse(localStorage.getItem('eisoc-p')||'null'); if(p) P={...P,...p};}catch(e){}
 
 $('params').innerHTML = PD.map(p=>`<label>${p[1]}<input id="p_${p[0]}" type="number" step="any"></label>`).join('');
@@ -108,7 +112,7 @@ function scEI(C,mode){
   m1.l.forEach((x,i)=>{const d=x[1]-C.m0.l[i][1]; if(Math.abs(d)>.5) l.push(['Cotisations : '+x[0].toLowerCase(),-d]);});
   l.push(['Impôt sur le revenu supplémentaire',-t.dIR]); if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',net,1]);
-  return {k:'ei',name:'Rattachement à l’EI',net,kept:0,frais:C.chCost+S.fei,cot:dCot,is:0,imp:t.tot,l,rfr:t.rfr,
+  return {k:'ei',name:'Rattachement à l’EI',net,kept:0,frais:C.chCost+S.fei,cot:dCot,is:0,imp:t.tot,irt:t.tot,l,rfr:t.rfr,
     sub:`Cotisations ${pc(prof>0?dCot/prof:0)} du bénéfice, TMI ${pc(tmiOf(C.B0+addImp,C.H))}`};
 }
 
@@ -119,7 +123,7 @@ function scEIR(C,mode){
   const l=[['Chiffre d\u2019affaires HT',S.ca],['Charges (dont TVA non récupérable)',-C.chCost],['Comptabilité et CFE',-S.fei],['= Bénéfice',prof,1],['Cotisations sociales TNS',-cot],['Impôt sur le revenu',-t.dIR]];
   if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',net,1]);
-  return {k:'eir',name:'EI au réel',net,kept:0,frais:C.chCost+S.fei,cot,is:0,imp:t.tot,l,rfr:t.rfr,sub:`Cotisations ${pc(prof>0?cot/prof:0)} du bénéfice, TMI ${pc(tmiOf(C.B0+imp,C.H))}`};
+  return {k:'eir',name:'EI au réel',net,kept:0,frais:C.chCost+S.fei,cot,is:0,imp:t.tot,irt:t.tot,l,rfr:t.rfr,sub:`Cotisations ${pc(prof>0?cot/prof:0)} du bénéfice, TMI ${pc(tmiOf(C.B0+imp,C.H))}`};
 }
 function scPort(C,mode){
   const gest = S.pmode==='pct'? S.ca*S.ppct/100 : S.pfix*12;
@@ -130,7 +134,7 @@ function scPort(C,mode){
   const l=[['Chiffre d\u2019affaires HT facturé par la société de portage',S.ca],['Frais de gestion',-gest],['Charges de l\u2019activité remboursées',-C.chCost],['Autres frais professionnels remboursés',-S.pfr],['Charges patronales',-emp],['= Salaire brut',brut,1],['Charges salariales et CSG',-sal],['= Salaire net',net,1],['Impôt sur le revenu',-t.dIR]];
   if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',np,1]);
-  return {k:'port',name:'Portage salarial',net:np,kept:0,frais:C.chCost+S.pfr+gest,cot:emp+sal,is:0,imp:t.tot,l,rfr:t.rfr,brut,
+  return {k:'port',name:'Portage salarial',net:np,kept:0,frais:C.chCost+S.pfr+gest,cot:emp+sal,is:0,imp:t.tot,irt:t.tot,l,rfr:t.rfr,brut,
     sub:`Frais de gestion ${fmt(gest)}, brut ${fmt(brut)}, net avant impôt ${fmt(net)}`};
 }
 function microRates(){
@@ -150,7 +154,7 @@ function scMicro(C,mode){
   if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',net,1]);
   const off=C.med, over=ca>P.mpl;
-  return {ca,k:'micro',name:'Micro-entreprise',net,kept:0,frais:ch+S.mfr,cot,is:0,imp:t.tot,l,rfr:t.rfr,off,over,vlOk,fr,
+  return {ca,k:'micro',name:'Micro-entreprise',net,kept:0,frais:ch+S.mfr,cot,is:0,imp:t.tot,irt:t.tot,l,rfr:t.rfr,off,over,vlOk,fr,
     sub:`${fr?'En franchise de TVA':'TVA facturée toute l\u2019année'}, cotisations ${pc(r.cot+r.cfp)} du CA${over?', CA au-dessus du plafond micro':''}`};
 }
 function microCal(){
@@ -201,7 +205,7 @@ function scSASU(C,mode,s,dist){
   const l=[['Chiffre d’affaires HT',S.ca],['Charges (dont TVA non récupérable)',-C.chCost],['Frais de société (dont création amortie)',-fs],['Salaire brut de la présidente',-s],['Charges patronales',-w.emp],['= Résultat imposable',res,1],['Impôt sur les sociétés',-is],['= Bénéfice net',ben,1],['Dividendes versés',div],['Salaire net (après cotisations salariales et CSG)',w.net],['Prélèvements sociaux sur dividendes',-ps],[t.o==='pfu'?'Impôt sur le revenu (dont flat tax 12,8 %)':'Impôt sur le revenu (option barème)',-t.dIR]];
   if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',net,1]); if(Math.abs(kept)>.5) l.push(['Bénéfice laissé dans la société',kept]);
-  return {k:'sasu',name:'SASU à l’IS',net,kept:Math.max(0,kept),frais:C.chCost+fs,cot:w.emp+w.sal,is,imp:t.tot+ps,l,s,w,div,o:t.o,rfr:t.rfr,
+  return {k:'sasu',name:'SASU à l’IS',net,kept:Math.max(0,kept),frais:C.chCost+fs,cot:w.emp+w.sal,is,imp:t.tot+ps,irt:t.tot,l,s,w,div,o:t.o,rfr:t.rfr,
     sub:`Salaire brut ${fmt(s)}, dividendes ${fmt(div)} ${t.o==='pfu'?'à la flat tax':'au barème'}`};
 }
 function scEURL(C,mode,r,dist){
@@ -217,7 +221,7 @@ function scEURL(C,mode,r,dist){
   const l=[['Chiffre d’affaires HT',S.ca],['Charges (dont TVA non récupérable)',-C.chCost],['Frais de société (dont création amortie)',-fs],['Rémunération nette de la gérante',-r],['Cotisations TNS sur rémunération',-cotR],['= Résultat imposable',res,1],['Impôt sur les sociétés',-is],['= Bénéfice net',ben,1],['Dividendes versés',div],['Rémunération nette',r],['Cotisations TNS sur dividendes > 10 % du capital',-cotD],['Prélèvements sociaux sur dividendes',-ps],[t.o==='pfu'?'Impôt sur le revenu (dont flat tax 12,8 %)':'Impôt sur le revenu (option barème)',-t.dIR]];
   if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',net,1]); if(Math.abs(kept)>.5) l.push(['Bénéfice laissé dans la société',kept]);
-  return {k:'eurl',name:'EURL à l’IS',net,kept:Math.max(0,kept),frais:C.chCost+fs,cot:cotR+cotD,is,imp:t.tot+ps,l,r,cost:r+cotR,o:t.o,rfr:t.rfr,
+  return {k:'eurl',name:'EURL à l’IS',net,kept:Math.max(0,kept),frais:C.chCost+fs,cot:cotR+cotD,is,imp:t.tot+ps,irt:t.tot,l,r,cost:r+cotR,o:t.o,rfr:t.rfr,
     sub:`Rémunération ${fmt(r)}, dividendes ${fmt(div)}`};
 }
 function curve(C,mode,f,maxCost){ // renvoie points {cost,net,x}
@@ -264,7 +268,7 @@ function render(){
     ? `${best.name} : ${fmt(best.net)} nets par an, ${fmt(best.net-others[0].net)} de plus qu’avec ${ART[others[0].k]}`
     : 'Avec ces hypothèses, la nouvelle activité ne dégage pas de revenu net';
   const TAB={ei:'ei',eir:'ei',sasu:'societes',eurl:'societes',port:'portage',micro:'micro'};
-  $('cards').innerHTML = R.map(r=>`<a href="#${TAB[r.k]}" class="sc ${r===best?'best':''} ${r.off?'off':''}"><div class="t">${r.name}${r===best?'<span class="tag">meilleur</span>':''}${r.off?'<span class="tag grey">non cumulable avec l\u2019EI</span>':''}</div><div class="n">${fmt(r.net)}</div><small>net en poche par an, soit ${pc(S.ca?r.net/S.ca:0)} du CA HT</small><small>${r.sub}</small>${r.kept>0.5?`<small>+ ${fmt(r.kept)} laissés dans la société</small>`:''}<span class="go">Voir le détail →</span></a>`).join('');
+  $('cards').innerHTML = R.map(r=>`<div class="sc ${r===best?'best':''} ${r.off?'off':''}"><div class="t">${r.name}${r===best?'<span class="tag">meilleur</span>':''}${r.off?'<span class="tag grey">non cumulable avec l\u2019EI</span>':''}</div><div class="n">${fmt(shown(r))}</div><small>net par an ${after(r)?'après':'avant'} impôt sur le revenu, soit ${pc(S.ca?shown(r)/S.ca:0)} du CA HT</small><small>${r.sub}</small>${r.kept>0.5?`<small>+ ${fmt(r.kept)} laissés dans la société</small>`:''}${atBox(r)}<a class="go" href="#${TAB[r.k]}">Voir le détail →</a></div>`).join('');
   const tot=Math.max(1,S.ca);
   $('bars').innerHTML = R.map(r=>{const parts=[['c1',r.frais],['c2',r.cot],['c3',r.is],['c4',r.imp],['c5',Math.max(0,r.net)],['c6',r.kept]];
     return `<div class="bar"><span>${r.name}</span><div class="stk" title="${r.name}">${parts.map(p=>p[1]>0?`<span class="${p[0]}" style="width:${p[1]/tot*100}%" title="${fmt(p[1])}"></span>`:'').join('')}</div></div>`;}).join('');
@@ -273,7 +277,7 @@ function render(){
   if(rmax>(C.H.couple?500000:250000)) w.push('Revenu fiscal de référence au-delà du seuil de la contribution différentielle sur les hauts revenus (taux minimum de 20 %) : un complément d’impôt peut être dû, non calculé ici.');
   if(!S.fr && S.ca<37500) w.push('Chiffre d’affaires sous le seuil usuel de la franchise en base de TVA pour les prestations de services (37 500 €) : dans une société, la franchise peut s’appliquer si elle n’y renonce pas. Dans l’EI, la franchise s’apprécie sur l’ensemble des recettes taxables.');
   const po=R.find(r=>r.k==='port'), mi=R.find(r=>r.k==='micro');
-  $('mbox').innerHTML = `<div><b>${fmt(po.net/12)}</b>net par mois en portage salarial, après impôt (${fmt(po.brut/12)} brut)</div><div><b>${fmt(mi.net/12)}</b>net par mois en micro-entreprise, après impôt${mi.off?' (non cumulable avec l\u2019EI)':''} · ${mi.fr?'franchise de TVA : '+fmt(mi.ca)+' HT par an':'TVA facturée : '+fmt(mi.ca)+' HT par an'}</div>`;
+  $('mbox').innerHTML = `<div><b>${fmt(shown(po)/12)}</b>net par mois en portage salarial, ${after(po)?'après':'avant'} impôt (${fmt(po.brut/12)} brut)</div><div><b>${fmt(shown(mi)/12)}</b>net par mois en micro-entreprise, ${after(mi)?'après':'avant'} impôt${mi.off?' (non cumulable avec l\u2019EI)':''} · ${mi.fr?'franchise de TVA : '+fmt(mi.ca)+' HT par an':'TVA facturée : '+fmt(mi.ca)+' HT par an'}</div>`;
   const wp=[], wm=[];
   if(po.brut<.75*P.pass*1.05) wp.push(`Portage salarial : le salaire brut (${fmt(po.brut)}) est sous le minimum conventionnel pour un temps plein, environ ${fmt(.75*P.pass*1.05)} par an (75 % du plafond de la Sécurité sociale plus 5 % d\u2019apport d\u2019affaires).`);
   if(!mi.off && mi.over) wm.push(`Micro-entreprise : le chiffre d\u2019affaires dépasse le plafond du régime (${fmt(P.mpl)}). Après deux années de dépassement, l\u2019entreprise passe au régime réel.`);
@@ -286,7 +290,11 @@ function render(){
   const tvaDue=C.tvaCol-C.tvaDed;
   $('tva').innerHTML = [[fmt(S.ca+C.tvaCol),'Facturé TTC aux clients'],[fmt(C.tvaCol),'TVA collectée'],[fmt(C.tvaDed),'TVA déductible sur les achats'],[fmt(tvaDue),'TVA à reverser au Trésor'],[fmt(Math.max(0,tvaDue)/12),'Soit par mois, à provisionner']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   const DID={ei:'det-ei',eir:'det-ei',sasu:'det-sasu',eurl:'det-eurl',port:'det-port',micro:'det-micro'};
-  for(const r of R) $(DID[r.k]).innerHTML = `<div class="dt"><h3><span>${r.name}</span><span>${fmt(r.net)} nets</span></h3><p class="note" style="margin:0 0 8px">${r.sub}</p><div class="scroll"><table class="det"><tbody>${r.l.map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fmt(x[1])}</td></tr>`).join('')}</tbody></table></div></div>`;
+  for(const r of R){
+    const rows=r.l.map(x=>x[0]==='= Net en poche'?['= Net après impôt sur le revenu',x[1],1]:x), i=rows.findIndex(x=>/^(Impôt sur le revenu|Versement libératoire)/.test(x[0]));
+    if(i>=0) rows.splice(i,0,['= Net avant impôt sur le revenu',r.net+r.irt,1]);
+    $(DID[r.k]).innerHTML = `<div class="dt"><h3><span>${r.name}</span><span>${fmt(shown(r))} nets ${after(r)?'après':'avant'} impôt</span></h3><p class="note" style="margin:0 0 8px">${r.sub}</p>${atBox(r)}<div class="scroll"><table class="det"><tbody>${rows.map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fmt(x[1])}</td></tr>`).join('')}</tbody></table></div></div>`;
+  }
   const T=[0,.11,.30,.41,.45];
   const cols=[C.med?'Rattachement à l’EI':'EI au réel','SASU dividendes seuls, flat tax','SASU optimisée','EURL optimisée','Portage salarial','Micro-entreprise'];
   const keep=S.dopt;
@@ -341,7 +349,8 @@ function route(){
   if(t==='societes') draw();
 }
 addEventListener('hashchange',route); route();
-$('reset').addEventListener('click',()=>{S={...D};fill();render();});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.at; if(!k) return; AT[k]=e.target.checked; try{localStorage.setItem('eisoc-at',JSON.stringify(AT));}catch(x){} render();});
+$('reset').addEventListener('click',()=>{S={...D};AT={};try{localStorage.removeItem('eisoc-at');}catch(e){}fill();render();});
 $('preset').addEventListener('click',()=>{P=Object.fromEntries(PD.map(p=>[p[0],p[2]]));fill();render();});
 fill(); render();
 }
