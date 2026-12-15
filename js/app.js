@@ -268,7 +268,7 @@ function render(){
     ? `${best.name} : ${fmt(best.net)} nets par an, ${fmt(best.net-others[0].net)} de plus qu’avec ${ART[others[0].k]}`
     : 'Avec ces hypothèses, la nouvelle activité ne dégage pas de revenu net';
   const TAB={ei:'ei',eir:'ei',sasu:'societes',eurl:'societes',port:'portage',micro:'micro'};
-  $('cards').innerHTML = R.map(r=>`<div class="sc ${r===best?'best':''} ${r.off?'off':''}"><div class="t">${r.name}${r===best?'<span class="tag">meilleur</span>':''}${r.off?'<span class="tag grey">non cumulable avec l\u2019EI</span>':''}</div><div class="n">${fmt(shown(r))}</div><small>net par an ${after(r)?'après':'avant'} impôt sur le revenu, soit ${pc(S.ca?shown(r)/S.ca:0)} du CA HT</small><small>${r.sub}</small>${r.kept>0.5?`<small>+ ${fmt(r.kept)} laissés dans la société</small>`:''}${atBox(r)}<a class="go" href="#${TAB[r.k]}">Voir le détail →</a></div>`).join('');
+  $('cards').innerHTML = R.map(r=>`<div class="sc ${r===best?'best':''} ${r.off?'off':''}"><div class="t">${r.name}${r===best?'<span class="tag">meilleur</span>':''}${r.off?'<span class="tag grey">non cumulable avec l\u2019EI</span>':''}</div><div class="n">${fmt(shown(r))}</div><small>net par an ${after(r)?'après':'avant'} impôt sur le revenu, soit ${pc(S.ca?shown(r)/S.ca:0)} du CA HT</small>${r.k==='port'||r.k==='micro'?`<small class="mo">soit <b>${fmt(shown(r)/12)}</b> par mois</small>`:''}<small>${r.sub}</small>${r.kept>0.5?`<small>+ ${fmt(r.kept)} laissés dans la société</small>`:''}${atBox(r)}<a class="go" href="#${TAB[r.k]}">Voir le détail →</a></div>`).join('');
   const tot=Math.max(1,S.ca);
   $('bars').innerHTML = R.map(r=>{const parts=[['c1',r.frais],['c2',r.cot],['c3',r.is],['c4',r.imp],['c5',Math.max(0,r.net)],['c6',r.kept]];
     return `<div class="bar"><span>${r.name}</span><div class="stk" title="${r.name}">${parts.map(p=>p[1]>0?`<span class="${p[0]}" style="width:${p[1]/tot*100}%" title="${fmt(p[1])}"></span>`:'').join('')}</div></div>`;}).join('');
@@ -293,7 +293,8 @@ function render(){
   for(const r of R){
     const rows=r.l.map(x=>x[0]==='= Net en poche'?['= Net après impôt sur le revenu',x[1],1]:x), i=rows.findIndex(x=>/^(Impôt sur le revenu|Versement libératoire)/.test(x[0]));
     if(i>=0) rows.splice(i,0,['= Net avant impôt sur le revenu',r.net+r.irt,1]);
-    $(DID[r.k]).innerHTML = `<div class="dt"><h3><span>${r.name}</span><span>${fmt(shown(r))} nets ${after(r)?'après':'avant'} impôt</span></h3><p class="note" style="margin:0 0 8px">${r.sub}</p>${atBox(r)}<div class="scroll"><table class="det"><tbody>${rows.map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fmt(x[1])}</td></tr>`).join('')}</tbody></table></div></div>`;
+    const mo=r.k==='port'||r.k==='micro';
+    $(DID[r.k]).innerHTML = `<div class="dt"><h3><span>${r.name}</span><span>${fmt(shown(r))} nets par an ${after(r)?'après':'avant'} impôt</span></h3>${mo?`<div class="mbig"><b>${fmt(shown(r)/12)}</b> nets par mois ${after(r)?'après':'avant'} impôt sur le revenu</div>`:''}<p class="note" style="margin:0 0 8px">${r.sub}</p>${atBox(r)}<div class="scroll"><table class="det">${mo?'<thead><tr><th></th><th>Par an</th><th>Par mois</th></tr></thead>':''}<tbody>${rows.map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fmt(x[1])}</td>${mo?`<td>${fmt(x[1]/12)}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
   }
   const T=[0,.11,.30,.41,.45];
   const cols=[C.med?'Rattachement à l’EI':'EI au réel','SASU dividendes seuls, flat tax','SASU optimisée','EURL optimisée','Portage salarial','Micro-entreprise'];
