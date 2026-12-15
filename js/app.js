@@ -256,14 +256,15 @@ function render(){
   $('mprix').disabled=ttc;
   $('feiL').textContent = C.med?'EI : surcoût comptable et CFE (€/an)':'EI au réel : comptable et CFE (€/an)';
   $('sub').textContent = C.med
-    ? 'Médecin secteur 1 déjà en entreprise individuelle : rattacher la nouvelle activité à l\u2019EI, créer une SASU ou une EURL à l\u2019IS, ou passer par le portage salarial ? La micro-entreprise est affichée pour comparaison mais n\u2019est pas cumulable avec l\u2019EI. Tout se recalcule à chaque saisie, en année pleine, barèmes 2026.'
-    : 'EI au réel, SASU, EURL, portage salarial ou micro-entreprise : le revenu net de chaque statut pour la même activité. Tout se recalcule à chaque saisie, en année pleine, barèmes 2026.';
+    ? 'Médecin secteur 1 déjà en EI : le revenu net de la nouvelle activité selon le statut. Barèmes 2026, année pleine.'
+    : 'Le revenu net d\u2019une même activité selon le statut. Barèmes 2026, année pleine.';
   const best=on.reduce((a,b)=>b.net>a.net?b:a), ei=R[0];
   const others=best===ei?on.filter(r=>r!==best).sort((a,b)=>b.net-a.net):[ei];
   $('verdict').textContent = best.net>0
     ? `${best.name} : ${fmt(best.net)} nets par an, ${fmt(best.net-others[0].net)} de plus qu’avec ${ART[others[0].k]}`
     : 'Avec ces hypothèses, la nouvelle activité ne dégage pas de revenu net';
-  $('cards').innerHTML = R.map(r=>`<div class="sc ${r===best?'best':''} ${r.off?'off':''}"><div class="t">${r.name}${r===best?'<span class="tag">meilleur</span>':''}${r.off?'<span class="tag grey">non cumulable avec l\u2019EI</span>':''}</div><div class="n">${fmt(r.net)}</div><small>net en poche par an, soit ${pc(S.ca?r.net/S.ca:0)} du CA HT</small><small>${r.sub}</small>${r.kept>0.5?`<small>+ ${fmt(r.kept)} laissés dans la société</small>`:''}</div>`).join('');
+  const TAB={ei:'ei',eir:'ei',sasu:'societes',eurl:'societes',port:'portage',micro:'micro'};
+  $('cards').innerHTML = R.map(r=>`<a href="#${TAB[r.k]}" class="sc ${r===best?'best':''} ${r.off?'off':''}"><div class="t">${r.name}${r===best?'<span class="tag">meilleur</span>':''}${r.off?'<span class="tag grey">non cumulable avec l\u2019EI</span>':''}</div><div class="n">${fmt(r.net)}</div><small>net en poche par an, soit ${pc(S.ca?r.net/S.ca:0)} du CA HT</small><small>${r.sub}</small>${r.kept>0.5?`<small>+ ${fmt(r.kept)} laissés dans la société</small>`:''}<span class="go">Voir le détail →</span></a>`).join('');
   const tot=Math.max(1,S.ca);
   $('bars').innerHTML = R.map(r=>{const parts=[['c1',r.frais],['c2',r.cot],['c3',r.is],['c4',r.imp],['c5',Math.max(0,r.net)],['c6',r.kept]];
     return `<div class="bar"><span>${r.name}</span><div class="stk" title="${r.name}">${parts.map(p=>p[1]>0?`<span class="${p[0]}" style="width:${p[1]/tot*100}%" title="${fmt(p[1])}"></span>`:'').join('')}</div></div>`;}).join('');
@@ -273,14 +274,19 @@ function render(){
   if(!S.fr && S.ca<37500) w.push('Chiffre d’affaires sous le seuil usuel de la franchise en base de TVA pour les prestations de services (37 500 €) : dans une société, la franchise peut s’appliquer si elle n’y renonce pas. Dans l’EI, la franchise s’apprécie sur l’ensemble des recettes taxables.');
   const po=R.find(r=>r.k==='port'), mi=R.find(r=>r.k==='micro');
   $('mbox').innerHTML = `<div><b>${fmt(po.net/12)}</b>net par mois en portage salarial, après impôt (${fmt(po.brut/12)} brut)</div><div><b>${fmt(mi.net/12)}</b>net par mois en micro-entreprise, après impôt${mi.off?' (non cumulable avec l\u2019EI)':''} · ${mi.fr?'franchise de TVA : '+fmt(mi.ca)+' HT par an':'TVA facturée : '+fmt(mi.ca)+' HT par an'}</div>`;
-  if(po.brut<.75*P.pass*1.05) w.push(`Portage salarial : le salaire brut (${fmt(po.brut)}) est sous le minimum conventionnel pour un temps plein, environ ${fmt(.75*P.pass*1.05)} par an (75 % du plafond de la Sécurité sociale plus 5 % d\u2019apport d\u2019affaires).`);
-  if(!mi.off && mi.over) w.push(`Micro-entreprise : le chiffre d\u2019affaires dépasse le plafond du régime (${fmt(P.mpl)}). Après deux années de dépassement, l\u2019entreprise passe au régime réel.`);
-  if(!mi.off && S.mvl && !mi.vlOk) w.push('Micro-entreprise : le revenu fiscal de référence par part semble dépasser la limite du versement libératoire, qui ne serait alors pas accessible.');
+  const wp=[], wm=[];
+  if(po.brut<.75*P.pass*1.05) wp.push(`Portage salarial : le salaire brut (${fmt(po.brut)}) est sous le minimum conventionnel pour un temps plein, environ ${fmt(.75*P.pass*1.05)} par an (75 % du plafond de la Sécurité sociale plus 5 % d\u2019apport d\u2019affaires).`);
+  if(!mi.off && mi.over) wm.push(`Micro-entreprise : le chiffre d\u2019affaires dépasse le plafond du régime (${fmt(P.mpl)}). Après deux années de dépassement, l\u2019entreprise passe au régime réel.`);
+  if(!mi.off && S.mvl && !mi.vlOk) wm.push('Micro-entreprise : le revenu fiscal de référence par part semble dépasser la limite du versement libératoire, qui ne serait alors pas accessible.');
   if(S.dist<100) w.push('Une partie du bénéfice reste dans la société : elle sera imposée à la sortie (dividendes ou boni de liquidation).');
-  $('warns').innerHTML = w.map(x=>`<div class="warn">${x}</div>`).join('');
+  const wh=a=>a.map(x=>`<div class="warn">${x}</div>`).join('');
+  const wOff=[]; if(mi.off) wOff.push('Profil médecin déjà en EI : une seule entreprise individuelle est possible par personne, la micro-entreprise n\u2019est donc pas accessible. Les chiffres sont donnés à titre de comparaison.');
+  $('warns').innerHTML = wh(w.concat(wp,wm)); $('warnPort').innerHTML=wh(wp); $('warnMicro').innerHTML=wh(wOff.concat(wm));
+  $('eiNote').textContent = C.med ? 'La nouvelle activité s\u2019ajoute à l\u2019EI médicale : cotisations URSSAF et CARMF recalculées sur le revenu total, sans prise en charge de l\u2019Assurance maladie sur ce revenu non conventionné.' : 'EI au réel : cotisations estimées avec le taux TNS saisi dans l\u2019onglet SASU et EURL.';
   const tvaDue=C.tvaCol-C.tvaDed;
   $('tva').innerHTML = [[fmt(S.ca+C.tvaCol),'Facturé TTC aux clients'],[fmt(C.tvaCol),'TVA collectée'],[fmt(C.tvaDed),'TVA déductible sur les achats'],[fmt(tvaDue),'TVA à reverser au Trésor'],[fmt(Math.max(0,tvaDue)/12),'Soit par mois, à provisionner']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  $('det').innerHTML = R.map(r=>`<details ${r===best?'open':''}><summary>${r.name} : ${fmt(r.net)}</summary><div class="scroll"><table class="det"><tbody>${r.l.map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fmt(x[1])}</td></tr>`).join('')}</tbody></table></div></details>`).join('');
+  const DID={ei:'det-ei',eir:'det-ei',sasu:'det-sasu',eurl:'det-eurl',port:'det-port',micro:'det-micro'};
+  for(const r of R) $(DID[r.k]).innerHTML = `<div class="dt"><h3><span>${r.name}</span><span>${fmt(r.net)} nets</span></h3><p class="note" style="margin:0 0 8px">${r.sub}</p><div class="scroll"><table class="det"><tbody>${r.l.map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fmt(x[1])}</td></tr>`).join('')}</tbody></table></div></div>`;
   const T=[0,.11,.30,.41,.45];
   const cols=[C.med?'Rattachement à l’EI':'EI au réel','SASU dividendes seuls, flat tax','SASU optimisée','EURL optimisée','Portage salarial','Micro-entreprise'];
   const keep=S.dopt;
@@ -324,9 +330,17 @@ function draw(C,R){
    `<text x="${W-m.r}" y="${Hh-28}" text-anchor="end" font-size="12" fill="var(--mut)">coût annuel de la rémunération pour la société</text>`;
 }
 const ro=new ResizeObserver(()=>draw()); ro.observe($('chart'));
-$('f').addEventListener('input',render);
+document.querySelectorAll('form.f').forEach(f=>{f.addEventListener('input',render);f.addEventListener('submit',e=>e.preventDefault());});
 $('params').addEventListener('input',render);
-$('f').addEventListener('submit',e=>e.preventDefault());
+const TABS=['synthese','ei','societes','portage','micro','hypotheses'];
+function route(){
+  const h=location.hash.slice(1), t=TABS.includes(h)?h:'synthese';
+  for(const k of TABS) $('p-'+k).hidden = k!==t;
+  document.querySelectorAll('#tabs a').forEach(a=>{ if(a.getAttribute('href')==='#'+t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if(TABS.includes(h)) window.scrollTo({top:Math.min(window.scrollY,document.querySelector('header').offsetHeight)});
+  if(t==='societes') draw();
+}
+addEventListener('hashchange',route); route();
 $('reset').addEventListener('click',()=>{S={...D};fill();render();});
 $('preset').addEventListener('click',()=>{P=Object.fromEntries(PD.map(p=>[p[0],p[2]]));fill();render();});
 fill(); render();
