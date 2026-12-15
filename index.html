@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulateur EI ou société</title>
-<meta name="claude:search" content="Simulateur fiscal et social français qui compare, pour une activité soumise à TVA, le revenu net en entreprise individuelle, SASU, EURL, portage salarial ou micro-entreprise, avec un cas particulier pour un médecin secteur 1 déjà en EI et un calendrier de passage à la TVA en micro-entreprise. On saisit le chiffre d'affaires, les charges et le foyer fiscal ; la page calcule TVA, cotisations, IS, impôt sur le revenu, flat tax et frais, avec un graphique salaire contre dividendes et un tableau par tranche marginale.">
+<meta name="claude:search" content="Simulateur fiscal et social français en deux parcours : un médecin secteur 1 qui crée une activité complémentaire soumise à TVA (EI, SASU ou EURL), et un prestataire de services payé en portage salarial ou en micro-entreprise, avec calendrier de passage à la TVA. On saisit le chiffre d'affaires, les charges et le foyer fiscal ; la page calcule TVA, cotisations, IS, impôt sur le revenu, flat tax et frais, avec un graphique salaire contre dividendes et un tableau par tranche marginale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +84,11 @@ details[open]>summary::before{transform:rotate(45deg)}
 .params{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;padding:6px 0 14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .tabbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding-left:max(5vw,16px);padding-right:max(5vw,16px);margin-top:18px}
+.pans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.pan{display:grid;gap:2px;text-align:left;padding:14px 16px;min-height:64px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:400}
+.pan b{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:600}.pan span{font-size:13.5px;color:var(--mut)}
+.pan[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+@media(max-width:600px){.pans{grid-template-columns:minmax(0,1fr)}}
 .tabs{display:flex;gap:4px}
 .tabs a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .tabs a:hover{background:var(--card)}
@@ -112,18 +117,19 @@ form{align-self:start}
 <p class="lead" id="sub"></p>
 </div>
 </header>
+<div class="band" style="padding-block:0"><div class="wrap pans" role="group" aria-label="Parcours">
+<button type="button" class="pan" data-pan="medecin"><b>Médecin : activité complémentaire</b><span>Rattacher l'activité à l'EI, ou créer une SASU ou une EURL</span></button>
+<button type="button" class="pan" data-pan="presta"><b>Prestataire de services</b><span>Revenus en portage salarial ou en micro-entreprise</span></button>
+</div></div>
 <nav class="tabbar" aria-label="Sections"><div class="wrap tabs scroll" id="tabs">
-<a href="#synthese">Synthèse</a><a href="#ei">EI et TVA</a><a href="#societes">SASU et EURL</a><a href="#portage">Portage salarial</a><a href="#micro">Micro-entreprise</a><a href="#hypotheses">Hypothèses</a>
+<a href="#synthese">Synthèse</a><a href="#ei" data-pan="medecin">EI et TVA</a><a href="#societes" data-pan="medecin">SASU et EURL</a><a href="#portage" data-pan="presta">Portage salarial</a><a href="#micro" data-pan="presta">Micro-entreprise</a><a href="#hypotheses">Hypothèses</a>
 </div></nav>
 
 <section class="band panel" id="p-synthese">
 <div class="wrap">
 <div class="top">
 <form class="f" autocomplete="off">
-<fieldset>
-<legend>Votre situation</legend>
-<label class="full">Profil<select id="prof"><option value="medecin">Médecin secteur 1 déjà en entreprise individuelle</option><option value="autre">Autre situation : pas d'entreprise individuelle existante</option></select></label>
-</fieldset>
+<input type="hidden" id="prof">
 <fieldset>
 <legend>Foyer fiscal</legend>
 <label>Situation<select id="sit"><option value="seul">Personne seule</option><option value="couple">Couple (imposition commune)</option></select></label>
@@ -133,15 +139,15 @@ form{align-self:start}
 <label>Autres revenus nets imposables du foyer (€)<input id="autres" type="number" step="1000" min="0"></label>
 </fieldset>
 <fieldset>
-<legend>Nouvelle activité</legend>
+<legend id="actL">Nouvelle activité</legend>
 <label class="full">Saisie du chiffre d'affaires<select id="camode"><option value="ht">Montant annuel hors taxes</option><option value="ttc">Montant mensuel TTC payé par les clients</option></select></label>
 <label class="full" id="cattcL">Chiffre d'affaires mensuel TTC payé par les clients (€/mois)<input id="cattc" type="number" step="100" min="0"></label>
 <label class="full" id="caL">Chiffre d'affaires HT (€/an)<input id="ca" type="number" step="1000" min="0"></label>
-<div class="full mbox" id="mbox"></div>
+<div class="full mbox presta" id="mbox"></div>
 <label>Taux de TVA (%)<input id="tvar" type="number" step="0.5" min="0"></label>
 <label>Charges d'exploitation HT (€/an)<input id="ch" type="number" step="500" min="0"></label>
 <label>Part des charges avec TVA récupérable (%)<input id="chr" type="number" step="5" min="0" max="100"></label>
-<label class="chk"><input id="fr" type="checkbox"> Franchise en base de TVA (pas de TVA facturée ni récupérée)</label>
+<label class="chk med"><input id="fr" type="checkbox"> Franchise en base de TVA (pas de TVA facturée ni récupérée)</label>
 </fieldset>
 <div class="row"><button type="button" id="reset">Revenir à l'exemple</button><span class="note">Exemple chiffré fictif. Les saisies restent dans ce navigateur.</span></div>
 </form>
@@ -150,7 +156,7 @@ form{align-self:start}
 <div class="cards" id="cards"></div>
 <div class="bars">
 <div id="bars"></div>
-<div class="legend"><span><i class="c1"></i>Charges, TVA non récupérée, frais</span><span><i class="c2"></i>Cotisations sociales</span><span><i class="c3"></i>Impôt sur les sociétés</span><span><i class="c4"></i>IR, flat tax, prélèvements sociaux</span><span><i class="c5"></i>Net en poche</span><span><i class="c6"></i>Laissé dans la société</span></div>
+<div class="legend"><span><i class="c1"></i>Charges, TVA non récupérée, frais</span><span><i class="c2"></i>Cotisations sociales</span><span class="med"><i class="c3"></i>Impôt sur les sociétés</span><span><i class="c4"></i>IR, flat tax, prélèvements sociaux</span><span><i class="c5"></i>Net en poche</span><span class="med"><i class="c6"></i>Laissé dans la société</span></div>
 </div>
 <div id="warns" class="res"></div>
 </div>

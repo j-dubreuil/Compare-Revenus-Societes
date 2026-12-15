@@ -25,7 +25,7 @@ let AT={};
 try{AT=JSON.parse(localStorage.getItem('eisoc-at')||'{}')||{};}catch(e){}
 const G=k=>k==='eir'?'ei':k, after=r=>AT[G(r.k)]!==false, shown=r=>after(r)?r.net:r.net+r.irt;
 const atBox=r=>`<label class="chk at"><input type="checkbox" data-at="${G(r.k)}" ${after(r)?'checked':''}> Après impôt sur le revenu</label>`;
-try{const s=JSON.parse(localStorage.getItem('eisoc-in')||'null'); if(s) S={...D,...s}; const p=JSON.parse(localStorage.getItem('eisoc-p')||'null'); if(p) P={...P,...p};}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('eisoc-in')||'null'); if(s) S={...D,...s}; if(S.prof!=='presta') S.prof='medecin'; const p=JSON.parse(localStorage.getItem('eisoc-p')||'null'); if(p) P={...P,...p};}catch(e){}
 
 $('params').innerHTML = PD.map(p=>`<label>${p[1]}<input id="p_${p[0]}" type="number" step="any"></label>`).join('');
 function fill(){
@@ -153,7 +153,7 @@ function scMicro(C,mode){
   const l=[['Chiffre d\u2019affaires encaissé',ca],[fr?'Charges TTC (franchise : TVA non récupérable)':'Charges (dont TVA non récupérable)',-ch],['Frais : banque, CFE, assurance',-S.mfr],['Cotisations sociales et formation',-cot],[S.mvl?'Versement libératoire de l\u2019impôt':'Impôt sur le revenu (après abattement forfaitaire)',-t.dIR]];
   if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',net,1]);
-  const off=C.med, over=ca>P.mpl;
+  const off=false, over=ca>P.mpl;
   return {ca,k:'micro',name:'Micro-entreprise',net,kept:0,frais:ch+S.mfr,cot,is:0,imp:t.tot,irt:t.tot,l,rfr:t.rfr,off,over,vlOk,fr,
     sub:`${fr?'En franchise de TVA':'TVA facturée toute l\u2019année'}, cotisations ${pc(r.cot+r.cfp)} du CA${over?', CA au-dessus du plafond micro':''}`};
 }
@@ -242,10 +242,11 @@ function bestEURL(C,mode){
   const z=scEURL(C,mode,0,1); return (!b||b.net-z.net<100)?z:b;
 }
 function all(C,mode){
+  if(!C.med) return [scPort(C,mode),scMicro(C,mode)];
   const d=S.dist/100;
   const sa = S.smode==='opt'? scSASU(C,mode,bestSASU(C,mode).s,d) : scSASU(C,mode,S.sal,d);
   const eu = S.emode==='opt'? scEURL(C,mode,bestEURL(C,mode).r,d) : scEURL(C,mode,S.rem,d);
-  return [scEI(C,mode),sa,eu,scPort(C,mode),scMicro(C,mode)];
+  return [scEI(C,mode),sa,eu];
 }
 
 /* ---------- Rendu ---------- */
@@ -254,14 +255,18 @@ function render(){
   const C=ctx(), R=all(C,null);
   const on=R.filter(r=>!r.off);
   document.querySelectorAll('.med').forEach(e=>e.hidden=!C.med);
+  document.querySelectorAll('.presta').forEach(e=>e.hidden=C.med);
+  document.querySelectorAll('.pan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pan===S.prof)));
+  document.querySelectorAll('#tabs a[data-pan]').forEach(a=>a.hidden=a.dataset.pan!==S.prof);
+  $('actL').textContent = C.med?'Nouvelle activité':'Votre activité';
   const ttc=S.camode==='ttc';
   $('cattcL').hidden=!ttc; $('cattcL').classList.toggle('hl',ttc); $('caL').classList.toggle('hl',!ttc);
   $('ca').readOnly=ttc; $('caL').firstChild.textContent = ttc?'Chiffre d\u2019affaires HT annuel correspondant (calculé)':'Chiffre d\u2019affaires HT (€/an)';
   $('mprix').disabled=ttc;
   $('feiL').textContent = C.med?'EI : surcoût comptable et CFE (€/an)':'EI au réel : comptable et CFE (€/an)';
   $('sub').textContent = C.med
-    ? 'Médecin secteur 1 déjà en EI : le revenu net de la nouvelle activité selon le statut. Barèmes 2026, année pleine.'
-    : 'Le revenu net d\u2019une même activité selon le statut. Barèmes 2026, année pleine.';
+    ? 'Médecin secteur 1 déjà en EI qui crée une activité complémentaire soumise à TVA : rattachement à l\u2019EI, SASU ou EURL. Barèmes 2026, année pleine.'
+    : 'Prestataire de services : revenu net en portage salarial ou en micro-entreprise, avec le calendrier de passage à la TVA. Barèmes 2026, année pleine.';
   const best=on.reduce((a,b)=>b.net>a.net?b:a), ei=R[0];
   const others=best===ei?on.filter(r=>r!==best).sort((a,b)=>b.net-a.net):[ei];
   $('verdict').textContent = best.net>0
@@ -276,7 +281,7 @@ function render(){
   const rmax=Math.max(...R.map(r=>r.rfr||0));
   if(rmax>(C.H.couple?500000:250000)) w.push('Revenu fiscal de référence au-delà du seuil de la contribution différentielle sur les hauts revenus (taux minimum de 20 %) : un complément d’impôt peut être dû, non calculé ici.');
   if(!S.fr && S.ca<37500) w.push('Chiffre d’affaires sous le seuil usuel de la franchise en base de TVA pour les prestations de services (37 500 €) : dans une société, la franchise peut s’appliquer si elle n’y renonce pas. Dans l’EI, la franchise s’apprécie sur l’ensemble des recettes taxables.');
-  const po=R.find(r=>r.k==='port'), mi=R.find(r=>r.k==='micro');
+  const po=C.med?scPort(C,null):R[0], mi=C.med?scMicro(C,null):R[1];
   $('mbox').innerHTML = `<div><b>${fmt(shown(po)/12)}</b>net par mois en portage salarial, ${after(po)?'après':'avant'} impôt (${fmt(po.brut/12)} brut)</div><div><b>${fmt(shown(mi)/12)}</b>net par mois en micro-entreprise, ${after(mi)?'après':'avant'} impôt${mi.off?' (non cumulable avec l\u2019EI)':''} · ${mi.fr?'franchise de TVA : '+fmt(mi.ca)+' HT par an':'TVA facturée : '+fmt(mi.ca)+' HT par an'}</div>`;
   const wp=[], wm=[];
   if(po.brut<.75*P.pass*1.05) wp.push(`Portage salarial : le salaire brut (${fmt(po.brut)}) est sous le minimum conventionnel pour un temps plein, environ ${fmt(.75*P.pass*1.05)} par an (75 % du plafond de la Sécurité sociale plus 5 % d\u2019apport d\u2019affaires).`);
@@ -285,7 +290,7 @@ function render(){
   if(S.dist<100) w.push('Une partie du bénéfice reste dans la société : elle sera imposée à la sortie (dividendes ou boni de liquidation).');
   const wh=a=>a.map(x=>`<div class="warn">${x}</div>`).join('');
   const wOff=[]; if(mi.off) wOff.push('Profil médecin déjà en EI : une seule entreprise individuelle est possible par personne, la micro-entreprise n\u2019est donc pas accessible. Les chiffres sont donnés à titre de comparaison.');
-  $('warns').innerHTML = wh(w.concat(wp,wm)); $('warnPort').innerHTML=wh(wp); $('warnMicro').innerHTML=wh(wOff.concat(wm));
+  $('warns').innerHTML = C.med? wh(w) : wh(w.filter(x=>x.includes('contribution différentielle')).concat(wp,wm)); $('warnPort').innerHTML=wh(wp); $('warnMicro').innerHTML=wh(wOff.concat(wm));
   $('eiNote').textContent = C.med ? 'La nouvelle activité s\u2019ajoute à l\u2019EI médicale : cotisations URSSAF et CARMF recalculées sur le revenu total, sans prise en charge de l\u2019Assurance maladie sur ce revenu non conventionné.' : 'EI au réel : cotisations estimées avec le taux TNS saisi dans l\u2019onglet SASU et EURL.';
   const tvaDue=C.tvaCol-C.tvaDed;
   $('tva').innerHTML = [[fmt(S.ca+C.tvaCol),'Facturé TTC aux clients'],[fmt(C.tvaCol),'TVA collectée'],[fmt(C.tvaDed),'TVA déductible sur les achats'],[fmt(tvaDue),'TVA à reverser au Trésor'],[fmt(Math.max(0,tvaDue)/12),'Soit par mois, à provisionner']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
@@ -297,13 +302,14 @@ function render(){
     $(DID[r.k]).innerHTML = `<div class="dt"><h3><span>${r.name}</span><span>${fmt(shown(r))} nets par an ${after(r)?'après':'avant'} impôt</span></h3>${mo?`<div class="mbig"><b>${fmt(shown(r)/12)}</b> nets par mois ${after(r)?'après':'avant'} impôt sur le revenu</div>`:''}<p class="note" style="margin:0 0 8px">${r.sub}</p>${atBox(r)}<div class="scroll"><table class="det">${mo?'<thead><tr><th></th><th>Par an</th><th>Par mois</th></tr></thead>':''}<tbody>${rows.map(x=>`<tr class="${x[2]?'tot':''}"><td>${x[0]}</td><td>${fmt(x[1])}</td>${mo?`<td>${fmt(x[1]/12)}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
   }
   const T=[0,.11,.30,.41,.45];
-  const cols=[C.med?'Rattachement à l’EI':'EI au réel','SASU dividendes seuls, flat tax','SASU optimisée','EURL optimisée','Portage salarial','Micro-entreprise'];
+  const cols=C.med?['Rattachement à l’EI','SASU dividendes seuls, flat tax','SASU optimisée','EURL optimisée']:['Portage salarial','Micro-entreprise'];
   const keep=S.dopt;
   const rows=T.map(t=>{
-    const e=scEI(C,t).net; S.dopt='pfu'; const s0=scSASU(C,t,0,1).net; S.dopt='auto'; const so=bestSASU(C,t).net, eo=bestEURL(C,t).net; S.dopt=keep;
-    const pt=scPort(C,t).net, mc=scMicro(C,t), mv=mc.off?-Infinity:mc.net;
-    const v=[e,s0,so,eo,pt,mv], m=Math.max(...v);
-    return `<tr><td>TMI ${Math.round(t*100)} %</td>${v.map(x=>`<td class="${x===m?'win':''}">${x===-Infinity?'non cumulable':fmt(x)}</td>`).join('')}</tr>`;});
+    let v;
+    if(C.med){ const e=scEI(C,t).net; S.dopt='pfu'; const s0=scSASU(C,t,0,1).net; S.dopt='auto'; const so=bestSASU(C,t).net, eo=bestEURL(C,t).net; S.dopt=keep; v=[e,s0,so,eo]; }
+    else v=[scPort(C,t).net, scMicro(C,t).net];
+    const m=Math.max(...v);
+    return `<tr><td>TMI ${Math.round(t*100)} %</td>${v.map(x=>`<td class="${x===m?'win':''}">${fmt(x)}</td>`).join('')}</tr>`;});
   $('tmi').innerHTML = `<thead><tr><th>Taux marginal</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>`;
   const cal=microCal();
   $('cal').innerHTML = cal.map(c=>`<div class="cy"><b>${c.y}</b><div class="cm">${c.months.map((s,i)=>`<span class="m${s}" title="${MOIS[i]} ${c.y}">${MOIS[i].slice(0,1).toUpperCase()}</span>`).join('')}</div></div>`).join('');
@@ -312,7 +318,7 @@ function render(){
 }
 let last=null;
 function draw(C,R){
-  if(C) last={C,R}; if(!last) return; ({C,R}=last);
+  if(C) last={C,R}; if(!last) return; ({C,R}=last); if(!C.med) return;
   const svg=$('chart'), W=svg.clientWidth||600, Hh=320, m={l:64,r:16,t:16,b:40};
   const avail=Math.max(1000,S.ca-C.chCost-S.fsoc-S.fcre/Math.max(1,S.amo));
   const n=60, sa=[], eu=[];
@@ -343,13 +349,15 @@ document.querySelectorAll('form.f').forEach(f=>{f.addEventListener('input',rende
 $('params').addEventListener('input',render);
 const TABS=['synthese','ei','societes','portage','micro','hypotheses'];
 function route(){
-  const h=location.hash.slice(1), t=TABS.includes(h)?h:'synthese';
+  const ok=k=>{const a=document.querySelector(`#tabs a[href="#${k}"]`); return a && a.dataset.pan? a.dataset.pan===S.prof : true;};
+  const h=location.hash.slice(1), t=TABS.includes(h)&&ok(h)?h:'synthese';
   for(const k of TABS) $('p-'+k).hidden = k!==t;
   document.querySelectorAll('#tabs a').forEach(a=>{ if(a.getAttribute('href')==='#'+t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if(TABS.includes(h)) window.scrollTo({top:Math.min(window.scrollY,document.querySelector('header').offsetHeight)});
   if(t==='societes') draw();
 }
 addEventListener('hashchange',route); route();
+document.querySelectorAll('.pan').forEach(b=>b.addEventListener('click',()=>{ S.prof=b.dataset.pan; $('prof').value=S.prof; render(); if(location.hash && location.hash!=='#synthese' && location.hash!=='#hypotheses') location.hash='synthese'; else route(); }));
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.at; if(!k) return; AT[k]=e.target.checked; try{localStorage.setItem('eisoc-at',JSON.stringify(AT));}catch(x){} render();});
 $('reset').addEventListener('click',()=>{S={...D};AT={};try{localStorage.removeItem('eisoc-at');}catch(e){}fill();render();});
 $('preset').addEventListener('click',()=>{P=Object.fromEntries(PD.map(p=>[p[0],p[2]]));fill();render();});
