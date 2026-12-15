@@ -29,7 +29,8 @@ fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px;d
 fieldset:first-of-type{border-top:0;padding-top:0}
 legend{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:17px;padding:0 0 6px}
 label{display:grid;gap:3px;font-size:13.5px;color:var(--mut)}
-label.full{grid-column:1/-1}
+.full{grid-column:1/-1}
+[hidden]{display:none!important}
 label.chk{display:flex;align-items:center;gap:10px;grid-column:1/-1;font-size:14px;color:var(--ink);min-height:44px}
 input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
@@ -49,6 +50,8 @@ button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radi
 .stk span{height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hl{color:var(--ink);font-weight:600}.hl input{border:2px solid var(--acc);background:light-dark(#ffe6ef,#3b1430);font-weight:600}
+.mbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mbox div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--mut)}.mbox b{display:block;font-family:"Space Grotesk",sans-serif;font-size:24px;color:var(--ink)}
 .sc.off{opacity:.6}.tag.grey{background:var(--a3)}
 .cal{display:grid;gap:8px}.cy{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.cm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.cm span{height:30px;border-radius:4px;font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .m0{background:var(--line)}.m1{background:var(--a2);color:#fff!important}.m2{background:var(--acc);color:#fff!important}
@@ -80,6 +83,19 @@ details[open]>summary::before{transform:rotate(45deg)}
 .notes p{break-inside:avoid;margin:0 0 .8em;font-size:15px}
 .params{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;padding:6px 0 14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding-left:max(5vw,16px);padding-right:max(5vw,16px);margin-top:18px}
+.tabs{display:flex;gap:4px}
+.tabs a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.tabs a:hover{background:var(--card)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabs a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+a.sc{color:inherit;text-decoration:none;display:block}a.sc:hover{border-color:var(--a2)}a.sc.best:hover{border-color:var(--acc)}
+.sc .go{display:block;margin-top:8px;font-size:13.5px;font-weight:600;color:var(--a2)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.dt{background:var(--card);border-radius:14px;padding:14px 16px}.dt h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dt table{background:transparent}
+form{align-self:start}
+@media(min-width:901px){.top>form{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
 .ink{background:var(--ink);color:var(--bg)}
 .ink .lead,.ink .note{color:light-dark(#b4d3de,#3d5d69)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}fieldset{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr)}}
@@ -88,13 +104,20 @@ details[open]>summary::before{transform:rotate(45deg)}
 </head>
 <body>
 
-<section class="band">
+<header class="band" style="padding-bottom:0">
 <div class="wrap">
 <h1 id="verdict">Quel statut pour une activité soumise à TVA ?</h1>
 <p class="lead" id="sub"></p>
+</div>
+</header>
+<nav class="tabbar" aria-label="Sections"><div class="wrap tabs scroll" id="tabs">
+<a href="#synthese">Synthèse</a><a href="#ei">EI et TVA</a><a href="#societes">SASU et EURL</a><a href="#portage">Portage salarial</a><a href="#micro">Micro-entreprise</a><a href="#hypotheses">Hypothèses</a>
+</div></nav>
 
+<section class="band panel" id="p-synthese">
+<div class="wrap">
 <div class="top">
-<form id="f" autocomplete="off">
+<form class="f" autocomplete="off">
 <fieldset>
 <legend>Votre situation</legend>
 <label class="full">Profil<select id="prof"><option value="medecin">Médecin secteur 1 déjà en entreprise individuelle</option><option value="autre">Autre situation : pas d'entreprise individuelle existante</option></select></label>
@@ -109,15 +132,59 @@ details[open]>summary::before{transform:rotate(45deg)}
 </fieldset>
 <fieldset>
 <legend>Nouvelle activité</legend>
-<label>Chiffre d'affaires HT (€/an)<input id="ca" type="number" step="1000" min="0"></label>
+<label class="full">Saisie du chiffre d'affaires<select id="camode"><option value="ht">Montant annuel hors taxes</option><option value="ttc">Montant mensuel TTC payé par les clients</option></select></label>
+<label class="full" id="cattcL">Chiffre d'affaires mensuel TTC payé par les clients (€/mois)<input id="cattc" type="number" step="100" min="0"></label>
+<label class="full" id="caL">Chiffre d'affaires HT (€/an)<input id="ca" type="number" step="1000" min="0"></label>
+<div class="full mbox" id="mbox"></div>
 <label>Taux de TVA (%)<input id="tvar" type="number" step="0.5" min="0"></label>
 <label>Charges d'exploitation HT (€/an)<input id="ch" type="number" step="500" min="0"></label>
 <label>Part des charges avec TVA récupérable (%)<input id="chr" type="number" step="5" min="0" max="100"></label>
 <label class="chk"><input id="fr" type="checkbox"> Franchise en base de TVA (pas de TVA facturée ni récupérée)</label>
 </fieldset>
+<div class="row"><button type="button" id="reset">Revenir à l'exemple</button><span class="note">Exemple chiffré fictif. Les saisies restent dans ce navigateur.</span></div>
+</form>
+<div class="res">
+<h2>Revenu net par statut</h2>
+<div class="cards" id="cards"></div>
+<div class="bars">
+<div id="bars"></div>
+<div class="legend"><span><i class="c1"></i>Charges, TVA non récupérée, frais</span><span><i class="c2"></i>Cotisations sociales</span><span><i class="c3"></i>Impôt sur les sociétés</span><span><i class="c4"></i>IR, flat tax, prélèvements sociaux</span><span><i class="c5"></i>Net en poche</span><span><i class="c6"></i>Laissé dans la société</span></div>
+</div>
+<div id="warns" class="res"></div>
+</div>
+</div>
+<h2 style="margin-top:clamp(28px,4vw,48px)">Selon votre taux marginal d'imposition</h2>
+<h2>Scénarios selon votre taux marginal d'imposition</h2>
+<p class="lead">Net en poche de la nouvelle activité si chaque euro de revenu imposable supplémentaire était taxé à la tranche indiquée (calcul simplifié, sans décote ni changement de tranche). Le meilleur choix de chaque ligne est en couleur.</p>
+<div class="scroll"><table id="tmi" class="stack"></table></div>
+</div>
+</section>
+
+<section class="band panel" id="p-ei" hidden>
+<div class="wrap top">
+<form class="f" autocomplete="off">
 <fieldset>
-<legend>Frais propres à chaque structure</legend>
+<legend>Entreprise individuelle</legend>
 <label><span id="feiL">EI : surcoût comptable et CFE (€/an)</span><input id="fei" type="number" step="100" min="0"></label>
+</fieldset>
+<p class="note" id="eiNote"></p>
+</form>
+<div class="res">
+<div id="det-ei"></div>
+<div><h3>La TVA ne vous appartient pas : elle transite</h3>
+<p class="note" style="margin:0 0 10px">Identique dans toutes les structures soumises à la TVA (en portage, c'est la société de portage qui la gère). Vous facturez la TVA au client, déduisez celle payée sur vos achats et reversez la différence au Trésor (régime réel simplifié : deux acomptes semestriels et une déclaration annuelle CA12 ; déclaration CA3 mensuelle si la TVA due dépasse 15 000 €).</p>
+<div class="tva" id="tva"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band panel" id="p-societes" hidden>
+<div class="wrap">
+<div class="top">
+<form class="f" autocomplete="off">
+<fieldset>
+<legend>Frais de la société</legend>
 <label>Société : comptable, banque, CFE, greffe (€/an)<input id="fsoc" type="number" step="100" min="0"></label>
 <label>Société : frais de création (€)<input id="fcre" type="number" step="100" min="0"></label>
 <label>Amortis sur (années)<input id="amo" type="number" step="1" min="1"></label>
@@ -133,6 +200,20 @@ details[open]>summary::before{transform:rotate(45deg)}
 <label>EURL : capital + comptes courants (€)<input id="cap" type="number" step="500" min="0"></label>
 <label>EI au réel et EURL : cotisations TNS en % du revenu net<input id="ttns" type="number" step="1" min="0"></label>
 </fieldset>
+</form>
+<div class="res cols2"><div id="det-sasu"></div><div id="det-eurl"></div></div>
+</div>
+<h2 style="margin-top:clamp(28px,4vw,48px)">Salaire ou dividendes : où est l'optimum ?</h2>
+<h2>Salaire ou dividendes : où est l'optimum ?</h2>
+<p class="lead">Net en poche selon le coût total de la rémunération pour la société (salaire et charges), le reste du bénéfice étant distribué. Le point marqué est l'optimum de chaque société.</p>
+<svg id="chart" role="img" aria-label="Net en poche selon la rémunération versée"></svg>
+<div class="legend" style="margin-top:8px"><span><i style="background:var(--acc)"></i>SASU</span><span><i style="background:var(--a2)"></i>EURL</span><span><i style="background:var(--a3)"></i>Rattachement à l'EI</span></div>
+</div>
+</section>
+
+<section class="band panel" id="p-portage" hidden>
+<div class="wrap top">
+<form class="f" autocomplete="off">
 <fieldset>
 <legend>Portage salarial</legend>
 <label>Frais de gestion<select id="pmode"><option value="pct">Pourcentage du CA HT</option><option value="fixe">Coût fixe mensuel</option></select></label>
@@ -142,6 +223,15 @@ details[open]>summary::before{transform:rotate(45deg)}
 <label>Charges patronales (% du brut)<input id="ptp" type="number" step="0.5" min="0"></label>
 <label>Charges salariales (% du brut)<input id="pts" type="number" step="0.5" min="0"></label>
 </fieldset>
+</form>
+<div class="res"><div id="det-port"></div><div id="warnPort"></div></div>
+</div>
+</section>
+
+<section class="band panel" id="p-micro" hidden>
+<div class="wrap">
+<div class="top">
+<form class="f" autocomplete="off">
 <fieldset>
 <legend>Micro-entreprise</legend>
 <label class="full">Activité<select id="mtype"><option value="bnc">Prestations libérales (BNC, Urssaf)</option><option value="bic">Prestations commerciales ou artisanales (BIC)</option><option value="cipav">Profession libérale relevant de la Cipav</option></select></label>
@@ -152,62 +242,18 @@ details[open]>summary::before{transform:rotate(45deg)}
 <label>Début d'activité : année<input id="myear" type="number" step="1" min="2026"></label>
 <label>Croissance du CA par an (%)<input id="mgrow" type="number" step="5"></label>
 </fieldset>
-<div class="row"><button type="button" id="reset">Revenir à l'exemple</button><span class="note">Exemple chiffré fictif. Les saisies restent dans ce navigateur.</span></div>
 </form>
-
-<div class="res">
-<div class="cards" id="cards"></div>
-<div class="bars">
-<div id="bars"></div>
-<div class="legend"><span><i class="c1"></i>Charges, TVA non récupérée, frais</span><span><i class="c2"></i>Cotisations sociales</span><span><i class="c3"></i>Impôt sur les sociétés</span><span><i class="c4"></i>IR, flat tax, prélèvements sociaux</span><span><i class="c5"></i>Net en poche</span><span><i class="c6"></i>Laissé dans la société</span></div>
+<div class="res"><div id="det-micro"></div><div id="warnMicro"></div></div>
 </div>
-<div><h3>La TVA ne vous appartient pas : elle transite</h3>
-<p class="note" style="margin:0 0 10px">Identique dans toutes les structures soumises à la TVA (en portage, c'est la société de portage qui la gère). Vous facturez la TVA au client, déduisez celle payée sur vos achats et reversez la différence au Trésor (régime réel simplifié : deux acomptes semestriels et une déclaration annuelle CA12 ; déclaration CA3 mensuelle si la TVA due dépasse 15 000 €).</p>
-<div class="tva" id="tva"></div>
-</div>
-<div id="warns" class="res"></div>
-</div>
-</div>
-</div>
-</section>
-
-
-<section class="band" style="padding-top:0">
-<div class="wrap">
-<h2>Micro-entreprise : quand la TVA arrive</h2>
-<p class="lead" id="calLead">Calendrier estimatif sur trois ans, à partir du chiffre d'affaires saisi, du mois de début et de la croissance annuelle. Franchise tant que le CA de l'année précédente reste sous le seuil de base ; TVA dès le premier jour où le CA de l'année dépasse le seuil majoré, ou au 1er janvier suivant si seul le seuil de base est dépassé.</p>
+<h2 style="margin-top:clamp(28px,4vw,48px)">Micro-entreprise : quand la TVA arrive</h2>
+<p class="lead" id="calLead">Calendrier estimatif sur trois ans, à partir du chiffre d'affaires saisi (ou du montant mensuel TTC payé par les clients), du mois de début et de la croissance annuelle. Franchise tant que le CA de l'année précédente reste sous le seuil de base ; TVA dès le premier jour où le CA de l'année dépasse le seuil majoré, ou au 1er janvier suivant si seul le seuil de base est dépassé.</p>
 <div id="cal" class="cal"></div>
 <div class="legend" style="margin-top:8px"><span><i class="m0"></i>Avant le début</span><span><i class="m1"></i>Franchise en base</span><span><i class="m2"></i>TVA facturée</span></div>
 <div class="scroll" style="margin-top:14px"><table id="calT" class="stack"></table></div>
 </div>
 </section>
 
-<section class="band" style="padding-top:0">
-<div class="wrap">
-<h2>Le détail, ligne par ligne</h2>
-<p class="lead">Montants annuels attribuables à la nouvelle activité, en année pleine : cotisations et impôt sur le revenu sont calculés en différence avec la situation actuelle du foyer, sans l'activité.</p>
-<div class="grid3" id="det"></div>
-</div>
-</section>
-
-<section class="band" style="padding-top:0">
-<div class="wrap">
-<h2>Salaire ou dividendes : où est l'optimum ?</h2>
-<p class="lead">Net en poche selon le coût total de la rémunération pour la société (salaire et charges), le reste du bénéfice étant distribué. Le point marqué est l'optimum de chaque société.</p>
-<svg id="chart" role="img" aria-label="Net en poche selon la rémunération versée"></svg>
-<div class="legend" style="margin-top:8px"><span><i style="background:var(--acc)"></i>SASU</span><span><i style="background:var(--a2)"></i>EURL</span><span><i style="background:var(--a3)"></i>Rattachement à l'EI</span></div>
-</div>
-</section>
-
-<section class="band" style="padding-top:0">
-<div class="wrap">
-<h2>Scénarios selon votre taux marginal d'imposition</h2>
-<p class="lead">Net en poche de la nouvelle activité si chaque euro de revenu imposable supplémentaire était taxé à la tranche indiquée (calcul simplifié, sans décote ni changement de tranche). Le meilleur choix de chaque ligne est en couleur.</p>
-<div class="scroll"><table id="tmi" class="stack"></table></div>
-</div>
-</section>
-
-<section class="band ink">
+<section class="band panel ink" id="p-hypotheses" hidden>
 <div class="wrap">
 <h2>Hypothèses et points à valider avec l'expert-comptable</h2>
 <div class="notes">

@@ -20,6 +20,7 @@ Outil web qui compare le revenu net d'une activité soumise à TVA selon le stat
 - Tableau de scénarios selon le taux marginal d'imposition (0, 11, 30, 41 et 45 %).
 - Micro-entreprise : cotisations en pourcentage du CA, abattement forfaitaire ou versement libératoire, seuils de franchise de TVA (37 500 € et 41 250 €), plafond du régime (83 600 €) et calendrier sur trois ans.
 - Portage salarial : vérification du salaire minimum conventionnel.
+- Saisie au choix du chiffre d'affaires annuel HT ou du montant mensuel TTC payé par les clients, avec le net mensuel en portage salarial et en micro-entreprise (en franchise de TVA, le client paie le même prix et la micro-entreprise garde la TVA en plus).
 
 Tous les taux et barèmes sont modifiables dans la page.
 
