@@ -1,5 +1,7 @@
 # Simulateur EI ou société
 
+**➡️ [Ouvrir le simulateur en ligne](https://j-dubreuil.github.io/Compare-Revenus-Societes/)**
+
 Outil web qui compare le revenu net d'une activité soumise à TVA selon le statut choisi. Il propose deux parcours distincts :
 
 1. **Médecin : activité complémentaire** — un médecin secteur 1 déjà en EI qui crée une activité soumise à TVA : rattachement à l'EI, SASU ou EURL à l'IS.
@@ -31,7 +33,7 @@ Tous les taux et barèmes sont modifiables dans la page.
 
 ## Utilisation
 
-Ouvrir la page publiée par GitHub Pages, ou ouvrir `index.html` dans un navigateur. Aucun serveur n'est nécessaire.
+Ouvrir [la page publiée par GitHub Pages](https://j-dubreuil.github.io/Compare-Revenus-Societes/), ou ouvrir `index.html` dans un navigateur. Aucun serveur n'est nécessaire.
 
 **Confidentialité.** Tous les calculs se font dans le navigateur. Aucune donnée saisie n'est envoyée sur Internet : les saisies sont seulement mémorisées dans le navigateur de l'utilisateur (`localStorage`). La seule ressource externe est la police de caractères Google Fonts.
 
