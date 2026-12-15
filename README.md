@@ -1,10 +1,12 @@
 # Simulateur EI ou société
 
-Outil web qui compare le revenu net d'une activité soumise à TVA selon la structure choisie, pour un médecin libéral de secteur 1 qui exerce déjà en entreprise individuelle (EI) :
+Outil web qui compare le revenu net d'une activité soumise à TVA selon le statut choisi :
 
-- **rattachement de l'activité à l'EI existante** (une personne ne peut détenir qu'une seule EI) ;
-- **SASU à l'impôt sur les sociétés** (présidente assimilée salariée) ;
-- **EURL à l'impôt sur les sociétés** (gérante majoritaire non salariée).
+- **entreprise individuelle au réel**, ou, pour un médecin libéral de secteur 1 déjà en EI, **rattachement de l'activité à l'EI existante** (une personne ne peut détenir qu'une seule EI) ;
+- **SASU à l'impôt sur les sociétés** (président assimilé salarié) ;
+- **EURL à l'impôt sur les sociétés** (gérant majoritaire non salarié) ;
+- **portage salarial** (frais de gestion en pourcentage ou coût fixe, frais remboursés, salaire brut et net) ;
+- **micro-entreprise**, avec un calendrier estimatif du passage de la franchise en base de TVA à la TVA selon les seuils des prestations de services.
 
 ## Ce que la page calcule
 
@@ -16,6 +18,8 @@ Outil web qui compare le revenu net d'une activité soumise à TVA selon la stru
 - Frais propres à chaque structure : comptabilité, CFE, banque, création de société.
 - Recherche du partage optimal entre salaire et dividendes, avec un graphique.
 - Tableau de scénarios selon le taux marginal d'imposition (0, 11, 30, 41 et 45 %).
+- Micro-entreprise : cotisations en pourcentage du CA, abattement forfaitaire ou versement libératoire, seuils de franchise de TVA (37 500 € et 41 250 €), plafond du régime (83 600 €) et calendrier sur trois ans.
+- Portage salarial : vérification du salaire minimum conventionnel.
 
 Tous les taux et barèmes sont modifiables dans la page.
 
