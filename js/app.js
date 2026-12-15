@@ -1,7 +1,7 @@
 {
 const ART={ei:'le rattachement à l\u2019EI',eir:'l\u2019EI au réel',sasu:'la SASU',eurl:'l\u2019EURL',port:'le portage salarial',micro:'la micro-entreprise'};
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-const D = {prof:'medecin',pmode:'pct',ppct:8,pfix:150,pfr:0,ptp:45,pts:23,mtype:'bnc',mvl:false,mfr:300,mprix:'ht',mstart:'1',myear:2027,mgrow:15,sit:'seul',parts:1,bnc:120000,conv:100,autres:0,ca:80000,tvar:20,ch:12000,chr:100,fr:false,fei:800,fsoc:3000,fcre:1500,amo:5,smode:'opt',sal:30000,emode:'opt',rem:20000,dist:100,dopt:'auto',cap:1000,ttns:42};
+const D = {camode:'ht',cattc:4000,prof:'medecin',pmode:'pct',ppct:8,pfix:150,pfr:0,ptp:45,pts:23,mtype:'bnc',mvl:false,mfr:300,mprix:'ht',mstart:'1',myear:2027,mgrow:15,sit:'seul',parts:1,bnc:120000,conv:100,autres:0,ca:80000,tvar:20,ch:12000,chr:100,fr:false,fei:800,fsoc:3000,fcre:1500,amo:5,smode:'opt',sal:30000,emode:'opt',rem:20000,dist:100,dopt:'auto',cap:1000,ttns:42};
 const PD = [
 ['pass','PASS (€)',48060],
 ['b1','IR : fin tranche 0 % (€)',11600],['b2','IR : fin tranche 11 % (€)',29579],['b3','IR : fin tranche 30 % (€)',84577],['b4','IR : fin tranche 41 % (€)',181917],
@@ -31,6 +31,7 @@ function fill(){
 function read(){
   for(const k in D){const el=$(k); S[k]= el.type==='checkbox'?el.checked : (typeof D[k]==='number'?(parseFloat(el.value)||0):el.value);}
   for(const p of PD){const v=parseFloat($('p_'+p[0]).value); P[p[0]]=isNaN(v)?p[2]:v;}
+  if(S.camode==='ttc'){ S.ca=Math.round(S.cattc*12/(1+S.tvar/100)); $('ca').value=S.ca; }
   try{localStorage.setItem('eisoc-in',JSON.stringify(S));localStorage.setItem('eisoc-p',JSON.stringify(P));}catch(e){}
 }
 
@@ -137,26 +138,26 @@ function microRates(){
   return {cot:(m==='bic'?P.mtS:m==='cipav'?P.mtC:P.mtB)/100, cfp:(m==='bic'?.3:.2)/100, vl:(m==='bic'?P.vlS:P.vlB)/100, ab:(m==='bic'?P.abS:P.abB)/100};
 }
 function scMicro(C,mode){
-  const r=microRates(), tv=S.tvar/100, fr=S.ca<=P.fb;
+  const r=microRates(), tv=S.tvar/100, ttc=S.camode==='ttc', A=S.cattc*12, fr=ttc? A<=P.fb : S.ca<=P.fb, ca=ttc?(fr?A:A/(1+tv)):S.ca;
   const ch = fr? S.ch*(1+tv) : C.chCost;
-  const cot=S.ca*(r.cot+r.cfp);
+  const cot=ca*(r.cot+r.cfp);
   const vlOk = C.rfr0/C.H.parts<=P.vlr;
   let t, vlAmt=0;
-  if(S.mvl){ vlAmt=S.ca*r.vl; t={dIR:vlAmt,dCe:0,tot:vlAmt,rfr:C.rfr0+S.ca*(1-r.ab)}; }
-  else t=taxes(C,Math.max(0,S.ca-Math.max(305,S.ca*r.ab)),0,mode,'pfu');
-  const net=S.ca-ch-S.mfr-cot-t.tot;
-  const l=[['Chiffre d\u2019affaires encaissé',S.ca],[fr?'Charges TTC (franchise : TVA non récupérable)':'Charges (dont TVA non récupérable)',-ch],['Frais : banque, CFE, assurance',-S.mfr],['Cotisations sociales et formation',-cot],[S.mvl?'Versement libératoire de l\u2019impôt':'Impôt sur le revenu (après abattement forfaitaire)',-t.dIR]];
+  if(S.mvl){ vlAmt=ca*r.vl; t={dIR:vlAmt,dCe:0,tot:vlAmt,rfr:C.rfr0+ca*(1-r.ab)}; }
+  else t=taxes(C,Math.max(0,ca-Math.max(305,ca*r.ab)),0,mode,'pfu');
+  const net=ca-ch-S.mfr-cot-t.tot;
+  const l=[['Chiffre d\u2019affaires encaissé',ca],[fr?'Charges TTC (franchise : TVA non récupérable)':'Charges (dont TVA non récupérable)',-ch],['Frais : banque, CFE, assurance',-S.mfr],['Cotisations sociales et formation',-cot],[S.mvl?'Versement libératoire de l\u2019impôt':'Impôt sur le revenu (après abattement forfaitaire)',-t.dIR]];
   if(t.dCe) l.push(['Contribution hauts revenus',-t.dCe]);
   l.push(['= Net en poche',net,1]);
-  const off=C.med, over=S.ca>P.mpl;
-  return {k:'micro',name:'Micro-entreprise',net,kept:0,frais:ch+S.mfr,cot,is:0,imp:t.tot,l,rfr:t.rfr,off,over,vlOk,fr,
+  const off=C.med, over=ca>P.mpl;
+  return {ca,k:'micro',name:'Micro-entreprise',net,kept:0,frais:ch+S.mfr,cot,is:0,imp:t.tot,l,rfr:t.rfr,off,over,vlOk,fr,
     sub:`${fr?'En franchise de TVA':'TVA facturée toute l\u2019année'}, cotisations ${pc(r.cot+r.cfp)} du CA${over?', CA au-dessus du plafond micro':''}`};
 }
 function microCal(){
   const r=microRates(), tv=S.tvar/100, g=S.mgrow/100, m0=(parseInt(S.mstart)||1)-1, y0=Math.round(S.myear)||2027;
   const out=[]; let tva=false, prevAnn=0, overPrev=false;
   for(let k=0;k<3;k++){
-    const y=y0+k, monthly=S.ca/12*(1+g)**k, act=k?12:12-m0;
+    const y=y0+k, monthly=(S.camode==='ttc'?S.cattc*12:S.ca)/12*(1+g)**k, act=k?12:12-m0;
     if(k>0){ tva = prevAnn>P.fb; }
     const startStatus=tva; let cum=0, from=null, months=[], caHT=0, tvaF=0, tvaD=0;
     const seuilM = P.fm*act/12;
@@ -164,7 +165,7 @@ function microCal(){
       if(k===0 && m<m0){ months.push(0); continue; }
       cum+=monthly;
       if(!tva && cum>seuilM){ tva=true; from=m; }
-      if(tva){ const ht = S.mprix==='ttc'? monthly/(1+tv) : monthly; caHT+=ht; tvaF+=ht*tv; tvaD+=S.ch/12*S.chr/100*tv; months.push(2); }
+      if(tva){ const ht = (S.camode==='ttc'||S.mprix==='ttc')? monthly/(1+tv) : monthly; caHT+=ht; tvaF+=ht*tv; tvaD+=S.ch/12*S.chr/100*tv; months.push(2); }
       else { caHT+=monthly; months.push(1); }
     }
     const ann = cum*12/act;
@@ -249,6 +250,10 @@ function render(){
   const C=ctx(), R=all(C,null);
   const on=R.filter(r=>!r.off);
   document.querySelectorAll('.med').forEach(e=>e.hidden=!C.med);
+  const ttc=S.camode==='ttc';
+  $('cattcL').hidden=!ttc; $('cattcL').classList.toggle('hl',ttc); $('caL').classList.toggle('hl',!ttc);
+  $('ca').readOnly=ttc; $('caL').firstChild.textContent = ttc?'Chiffre d\u2019affaires HT annuel correspondant (calculé)':'Chiffre d\u2019affaires HT (€/an)';
+  $('mprix').disabled=ttc;
   $('feiL').textContent = C.med?'EI : surcoût comptable et CFE (€/an)':'EI au réel : comptable et CFE (€/an)';
   $('sub').textContent = C.med
     ? 'Médecin secteur 1 déjà en entreprise individuelle : rattacher la nouvelle activité à l\u2019EI, créer une SASU ou une EURL à l\u2019IS, ou passer par le portage salarial ? La micro-entreprise est affichée pour comparaison mais n\u2019est pas cumulable avec l\u2019EI. Tout se recalcule à chaque saisie, en année pleine, barèmes 2026.'
@@ -267,6 +272,7 @@ function render(){
   if(rmax>(C.H.couple?500000:250000)) w.push('Revenu fiscal de référence au-delà du seuil de la contribution différentielle sur les hauts revenus (taux minimum de 20 %) : un complément d’impôt peut être dû, non calculé ici.');
   if(!S.fr && S.ca<37500) w.push('Chiffre d’affaires sous le seuil usuel de la franchise en base de TVA pour les prestations de services (37 500 €) : dans une société, la franchise peut s’appliquer si elle n’y renonce pas. Dans l’EI, la franchise s’apprécie sur l’ensemble des recettes taxables.');
   const po=R.find(r=>r.k==='port'), mi=R.find(r=>r.k==='micro');
+  $('mbox').innerHTML = `<div><b>${fmt(po.net/12)}</b>net par mois en portage salarial, après impôt (${fmt(po.brut/12)} brut)</div><div><b>${fmt(mi.net/12)}</b>net par mois en micro-entreprise, après impôt${mi.off?' (non cumulable avec l\u2019EI)':''} · ${mi.fr?'franchise de TVA : '+fmt(mi.ca)+' HT par an':'TVA facturée : '+fmt(mi.ca)+' HT par an'}</div>`;
   if(po.brut<.75*P.pass*1.05) w.push(`Portage salarial : le salaire brut (${fmt(po.brut)}) est sous le minimum conventionnel pour un temps plein, environ ${fmt(.75*P.pass*1.05)} par an (75 % du plafond de la Sécurité sociale plus 5 % d\u2019apport d\u2019affaires).`);
   if(!mi.off && mi.over) w.push(`Micro-entreprise : le chiffre d\u2019affaires dépasse le plafond du régime (${fmt(P.mpl)}). Après deux années de dépassement, l\u2019entreprise passe au régime réel.`);
   if(!mi.off && S.mvl && !mi.vlOk) w.push('Micro-entreprise : le revenu fiscal de référence par part semble dépasser la limite du versement libératoire, qui ne serait alors pas accessible.');
