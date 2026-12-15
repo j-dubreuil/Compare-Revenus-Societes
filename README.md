@@ -1,6 +1,11 @@
 # Simulateur EI ou société
 
-Outil web qui compare le revenu net d'une activité soumise à TVA selon le statut choisi :
+Outil web qui compare le revenu net d'une activité soumise à TVA selon le statut choisi. Il propose deux parcours distincts :
+
+1. **Médecin : activité complémentaire** — un médecin secteur 1 déjà en EI qui crée une activité soumise à TVA : rattachement à l'EI, SASU ou EURL à l'IS.
+2. **Prestataire de services** — revenus perçus en portage salarial ou en micro-entreprise, avec le calendrier de passage à la TVA.
+
+Statuts couverts :
 
 - **entreprise individuelle au réel**, ou, pour un médecin libéral de secteur 1 déjà en EI, **rattachement de l'activité à l'EI existante** (une personne ne peut détenir qu'une seule EI) ;
 - **SASU à l'impôt sur les sociétés** (président assimilé salarié) ;
