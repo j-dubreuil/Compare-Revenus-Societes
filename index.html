@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur EI ou société</title>
+<meta name="claude:search" content="Simulateur fiscal et social français qui compare, pour une activité soumise à TVA, le revenu net d'un rattachement à une entreprise individuelle de médecin secteur 1 avec une SASU ou une EURL à l'impôt sur les sociétés. On saisit le chiffre d'affaires, les charges et le foyer fiscal ; la page calcule TVA, cotisations, IS, impôt sur le revenu, flat tax et frais, avec un graphique salaire contre dividendes et un tableau par tranche marginale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#46606b,#9dbac5);--line:light-dark(#b9d9e4,#1d4a5c);--acc:#ff2e7e;--a2:light-dark(#0a6f8f,#5cc6e8);--a3:light-dark(#8aa9b4,#4d7584);--a4:light-dark(#f2b705,#f2c94c);--a5:light-dark(#06222e,#e6f4f9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.4vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:19px}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 1em}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);border-radius:14px;padding:18px;display:grid;gap:6px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+fieldset:first-of-type{border-top:0;padding-top:0}
+legend{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:17px;padding:0 0 6px}
+label{display:grid;gap:3px;font-size:13.5px;color:var(--mut)}
+label.full{grid-column:1/-1}
+label.chk{display:flex;align-items:center;gap:10px;grid-column:1/-1;font-size:14px;color:var(--ink);min-height:44px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.res{display:grid;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sc{background:var(--card);border-radius:14px;padding:16px;border:2px solid transparent}
+.sc.best{border-color:var(--acc)}
+.sc .n{font-family:"Space Grotesk",sans-serif;font-size:clamp(28px,3vw,36px);font-weight:600;line-height:1.1}
+.sc .t{font-weight:600}
+.sc small{display:block;color:var(--mut);font-size:13.5px}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.bars{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.stk{display:flex;height:30px;border-radius:6px;overflow:hidden;background:var(--bg)}
+.stk span{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.c1{background:var(--a3)}.c2{background:var(--a2)}.c3{background:var(--a4)}.c4{background:var(--acc)}.c5{background:var(--a5)}.c6{background:repeating-linear-gradient(45deg,var(--a5) 0 4px,transparent 4px 8px)}
+.tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.tva div{background:var(--card);border-radius:12px;padding:12px 14px}
+.tva b{display:block;font-family:"Space Grotesk",sans-serif;font-size:24px}
+.tva span{font-size:13.5px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-family:"Space Grotesk",sans-serif;font-weight:600}
+tr.tot td{font-weight:600;border-top:2px solid var(--ink)}
+td.win{color:var(--acc);font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+details{background:var(--card);border-radius:12px;padding:4px 14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-left:2px}
+details[open]>summary::before{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){summary::before{transition:none}}
+.det td{white-space:normal}
+.det td:last-child{white-space:nowrap}
+#chart{width:100%;height:320px;display:block;background:var(--card);border-radius:14px}
+.note{font-size:14px;color:var(--mut)}
+.warn{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;font-size:14.5px}
+.notes{columns:2 340px;column-gap:32px}
+.notes p{break-inside:avoid;margin:0 0 .8em;font-size:15px}
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;padding:6px 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ink{background:var(--ink);color:var(--bg)}
+.ink .lead,.ink .note{color:light-dark(#b4d3de,#3d5d69)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}fieldset{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="js/stack.js" defer></script>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+<h1 id="verdict">EI ou société pour l'activité soumise à TVA</h1>
+<p class="lead" id="sub">Médecin secteur 1 déjà en entreprise individuelle : faut-il rattacher la nouvelle activité à l'EI, ou créer une SASU ou une EURL à l'IS ? Tout se recalcule à chaque saisie, sur une année pleine, barèmes 2026.</p>
+
+<div class="top">
+<form id="f" autocomplete="off">
+<fieldset>
+<legend>Foyer fiscal</legend>
+<label>Situation<select id="sit"><option value="seul">Personne seule</option><option value="couple">Couple (imposition commune)</option></select></label>
+<label>Parts fiscales<input id="parts" type="number" step="0.5" min="1"></label>
+<label class="full">Activité de soins : recettes − charges, avant cotisations sociales (€/an)<input id="bnc" type="number" step="1000" min="0"></label>
+<label>Part conventionnée des recettes de soins (%)<input id="conv" type="number" step="5" min="0" max="100"></label>
+<label>Autres revenus nets imposables du foyer (€)<input id="autres" type="number" step="1000" min="0"></label>
+</fieldset>
+<fieldset>
+<legend>Nouvelle activité</legend>
+<label>Chiffre d'affaires HT (€/an)<input id="ca" type="number" step="1000" min="0"></label>
+<label>Taux de TVA (%)<input id="tvar" type="number" step="0.5" min="0"></label>
+<label>Charges d'exploitation HT (€/an)<input id="ch" type="number" step="500" min="0"></label>
+<label>Part des charges avec TVA récupérable (%)<input id="chr" type="number" step="5" min="0" max="100"></label>
+<label class="chk"><input id="fr" type="checkbox"> Franchise en base de TVA (pas de TVA facturée ni récupérée)</label>
+</fieldset>
+<fieldset>
+<legend>Frais propres à chaque structure</legend>
+<label>EI : surcoût comptable et CFE (€/an)<input id="fei" type="number" step="100" min="0"></label>
+<label>Société : comptable, banque, CFE, greffe (€/an)<input id="fsoc" type="number" step="100" min="0"></label>
+<label>Société : frais de création (€)<input id="fcre" type="number" step="100" min="0"></label>
+<label>Amortis sur (années)<input id="amo" type="number" step="1" min="1"></label>
+</fieldset>
+<fieldset>
+<legend>Rémunération dans la société</legend>
+<label>SASU : salaire brut annuel<select id="smode"><option value="opt">Optimisé automatiquement</option><option value="man">Montant saisi</option></select></label>
+<label>Salaire brut saisi (€/an)<input id="sal" type="number" step="1000" min="0"></label>
+<label>EURL : rémunération du gérant<select id="emode"><option value="opt">Optimisée automatiquement</option><option value="man">Montant saisi</option></select></label>
+<label>Rémunération nette saisie (€/an)<input id="rem" type="number" step="1000" min="0"></label>
+<label>Part du bénéfice distribuée (%)<input id="dist" type="number" step="10" min="0" max="100"></label>
+<label>Imposition des dividendes<select id="dopt"><option value="auto">La moins chère (PFU ou barème)</option><option value="pfu">Flat tax (PFU)</option><option value="bar">Option barème progressif</option></select></label>
+<label>EURL : capital + comptes courants (€)<input id="cap" type="number" step="500" min="0"></label>
+<label>EURL : cotisations TNS en % de la rémunération<input id="ttns" type="number" step="1" min="0"></label>
+</fieldset>
+<div class="row"><button type="button" id="reset">Revenir à l'exemple</button><span class="note">Exemple chiffré fictif. Les saisies restent dans ce navigateur.</span></div>
+</form>
+
+<div class="res">
+<div class="cards" id="cards"></div>
+<div class="bars">
+<div id="bars"></div>
+<div class="legend"><span><i class="c1"></i>Charges, TVA non récupérée, frais</span><span><i class="c2"></i>Cotisations sociales</span><span><i class="c3"></i>Impôt sur les sociétés</span><span><i class="c4"></i>IR, flat tax, prélèvements sociaux</span><span><i class="c5"></i>Net en poche</span><span><i class="c6"></i>Laissé dans la société</span></div>
+</div>
+<div><h3>La TVA ne vous appartient pas : elle transite</h3>
+<p class="note" style="margin:0 0 10px">Identique dans les trois structures. Vous facturez la TVA au client, déduisez celle payée sur vos achats et reversez la différence au Trésor (régime réel simplifié : deux acomptes semestriels et une déclaration annuelle CA12 ; déclaration CA3 mensuelle si la TVA due dépasse 15 000 €).</p>
+<div class="tva" id="tva"></div>
+</div>
+<div id="warns" class="res"></div>
+</div>
+</div>
+</div>
+</section>
+
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Le détail, ligne par ligne</h2>
+<p class="lead">Montants annuels attribuables à la nouvelle activité : cotisations et impôt sur le revenu sont calculés en différence avec la situation actuelle du foyer, sans l'activité.</p>
+<div class="grid3" id="det"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Salaire ou dividendes : où est l'optimum ?</h2>
+<p class="lead">Net en poche selon le coût total de la rémunération pour la société (salaire et charges), le reste du bénéfice étant distribué. Le point marqué est l'optimum de chaque société.</p>
+<svg id="chart" role="img" aria-label="Net en poche selon la rémunération versée"></svg>
+<div class="legend" style="margin-top:8px"><span><i style="background:var(--acc)"></i>SASU</span><span><i style="background:var(--a2)"></i>EURL</span><span><i style="background:var(--a3)"></i>Rattachement à l'EI</span></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Scénarios selon votre taux marginal d'imposition</h2>
+<p class="lead">Net en poche de la nouvelle activité si chaque euro de revenu imposable supplémentaire était taxé à la tranche indiquée (calcul simplifié, sans décote ni changement de tranche). Le meilleur choix de chaque ligne est en couleur.</p>
+<div class="scroll"><table id="tmi" class="stack"></table></div>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap">
+<h2>Hypothèses et points à valider avec l'expert-comptable</h2>
+<div class="notes">
+<p><b>Pourquoi pas une seconde EI.</b> Une personne ne peut détenir qu'une entreprise individuelle. La nouvelle activité peut soit s'ajouter à l'EI existante (scénario « EI »), soit être logée dans une société. Si l'activité est commerciale, elle relève des BIC et non des BNC, et la déontologie médicale (articles R.4127-19 et R.4127-26 du code de la santé publique) encadre le cumul : à faire valider par le Conseil départemental de l'Ordre.</p>
+<p><b>EI, cotisations.</b> Réforme de l'assiette sociale des indépendants appliquée : assiette unique = recettes − charges, avant cotisations, moins un abattement de 26 % (borné entre 1,76 % et 130 % du PASS). Les revenus de la nouvelle activité ne sont pas conventionnés : l'Assurance maladie ne prend en charge aucune cotisation dessus, et la cotisation maladie supporte 3,25 points de plus. Les cotisations CARMF (base, complémentaire 11,8 % jusqu'à 3,5 PASS, invalidité-décès) augmentent ; l'ASV ne dépend que du revenu conventionné. Les barèmes maladie et allocations familiales sont modélisés de manière simplifiée.</p>
+<p><b>EI, TVA.</b> L'EI médicale, exonérée, devient partiellement redevable : TVA déductible au prorata sur les dépenses mixtes et obligations déclaratives pour toute l'entreprise.</p>
+<p><b>SASU.</b> Présidente assimilée salariée, sans assurance chômage. Charges calculées ligne par ligne (maladie 13 %, vieillesse, allocations familiales, retraite complémentaire Agirc-Arrco, CEG, CET, APEC, AT/MP, FNAL, CSA, formation, apprentissage), modifiables plus bas. Les dividendes ne supportent que la flat tax : c'est pourquoi zéro salaire est souvent optimal, d'autant que la protection sociale est déjà assurée par l'activité de soins. Un salaire valide en revanche des trimestres et des points de retraite supplémentaires.</p>
+<p><b>EURL ou SARL à l'IS.</b> Gérante majoritaire travailleuse non salariée. Cotisations estimées par un taux global modifiable. La part des dividendes dépassant 10 % du capital, des primes et des comptes courants supporte les cotisations TNS au lieu des prélèvements sociaux, ce qui pénalise la distribution.</p>
+<p><b>Impôts.</b> Barème 2026 de l'impôt sur le revenu, plafonnement du quotient familial, décote, abattement de 10 % sur les salaires. IS à 15 % jusqu'à 42 500 € de bénéfice puis 25 %. Flat tax 31,4 % (12,8 % d'impôt et 18,6 % de prélèvements sociaux depuis la LFSS 2026). Option barème : abattement de 40 % et 6,8 % de CSG déductible, option globale pour tous les revenus mobiliers du foyer. Contribution exceptionnelle sur les hauts revenus calculée ; la contribution différentielle (taux minimum de 20 % au-delà de 250 000 € ou 500 000 € de revenu fiscal) est seulement signalée.</p>
+<p><b>Non inclus.</b> Prévoyance et mutuelle facultatives, épargne retraite (PER), rémunération du conjoint, véhicule, holding, IFI, report d'imposition, effets de trésorerie (acomptes, décalage d'un an des cotisations TNS). Le bénéfice non distribué reste dans la société : il n'est pas perdu, mais il sera taxé à la sortie.</p>
+</div>
+<details style="margin-top:18px;background:transparent;border:1px solid light-dark(#3d5d69,#b4d3de)">
+<summary>Paramètres et barèmes modifiables</summary>
+<div class="params" id="params"></div>
+<div class="row" style="padding-bottom:14px"><button type="button" id="preset" style="border-color:currentColor;color:inherit">Rétablir les barèmes 2026</button></div>
+</details>
+<p class="note" style="margin-top:16px">Sources : PASS 2026 48 060 € ; flat tax 31,4 % (LFSS 2026, legifiscal.fr) ; barème IR 2026 revalorisé de 0,9 % (service-public.fr) ; cotisations des médecins secteur 1 2026 (weblex.fr, CARMF) ; taux du régime général 2026 (bpifrance-creation.fr) ; réforme de l'assiette sociale (impots.gouv.fr). Outil d'aide à la décision, à faire valider par un expert-comptable.</p>
+</div>
+</section>
+
+<script src="js/app.js"></script>
+</body>
+</html>
