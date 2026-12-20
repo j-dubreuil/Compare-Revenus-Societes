@@ -3,8 +3,8 @@
   "short_name": "Simulateur",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#dff1f7",
-  "theme_color": "#06222e",
+  "background_color": "#f3f6fa",
+  "theme_color": "#0a2540",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },

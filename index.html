@@ -11,11 +11,11 @@
 <link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#06222e">
+<meta name="theme-color" content="#0a2540">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#46606b,#9dbac5);--line:light-dark(#b9d9e4,#1d4a5c);--acc:light-dark(#d9a40b,#f2c230);--acct:light-dark(#8a6200,#f2c230);--a2:light-dark(#0a6f8f,#5cc6e8);--a3:light-dark(#8aa9b4,#4d7584);--a4:light-dark(#9b6b43,#c79a6f);--a5:light-dark(#06222e,#e6f4f9)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fa,#071a2e);--card:light-dark(#ffffff,#0d2a45);--ink:light-dark(#0a2540,#e6eef7);--mut:light-dark(#4a5d73,#9fb3c8);--line:light-dark(#d3dde9,#1f3d5c);--acc:light-dark(#1d6fd1,#8fd3ff);--acct:light-dark(#1e4e8c,#8fd3ff);--a2:light-dark(#2f6fb5,#7fbfff);--a3:light-dark(#8aa0b8,#4d6a88);--a4:light-dark(#9b6b43,#c79a6f);--a5:light-dark(#0a2540,#e6eef7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -48,18 +48,18 @@ button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radi
 .sc .n{font-family:"Space Grotesk",sans-serif;font-size:clamp(28px,3vw,36px);font-weight:600;line-height:1.1}
 .sc .t{font-weight:600}
 .sc small{display:block;color:var(--mut);font-size:13.5px}
-.tag{display:inline-block;background:var(--acc);color:#06222e;font-size:13px;font-weight:600;border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.tag{display:inline-block;background:var(--acc);color:light-dark(#fff,#0a2540);font-size:13px;font-weight:600;border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:2px}
 .bars{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:12px}
 .bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
 .stk{display:flex;height:30px;border-radius:6px;overflow:hidden;background:var(--bg)}
 .stk span{height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.hl{color:var(--ink);font-weight:600}.hl input{border:2px solid var(--acc);background:light-dark(#fff3cc,#3a2e06);font-weight:600}
+.hl{color:var(--ink);font-weight:600}.hl input{border:2px solid var(--acc);background:light-dark(#e6f2fb,#0f3352);font-weight:600}
 .mbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mbox div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--mut)}.mbox b{display:block;font-family:"Space Grotesk",sans-serif;font-size:24px;color:var(--ink)}
 .sc.off{opacity:.6}.tag.grey{background:var(--a3);color:#fff}
 .cal{display:grid;gap:8px}.cy{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.cm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.cm span{height:30px;border-radius:4px;font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
-.m0{background:var(--line)}.m1{background:var(--a2);color:#fff!important}.m2{background:var(--acc);color:#06222e!important}
+.m0{background:var(--line)}.m1{background:var(--a2);color:#fff!important}.m2{background:var(--acc);color:light-dark(#fff,#0a2540)!important}
 .c1{background:var(--a3)}.c2{background:var(--a2)}.c3{background:var(--a4)}.c4{background:var(--acc)}.c5{background:var(--a5)}.c6{background:repeating-linear-gradient(45deg,var(--a5) 0 4px,transparent 4px 8px)}
 .tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
 .tva div{background:var(--card);border-radius:12px;padding:12px 14px}
@@ -111,13 +111,19 @@ form{align-self:start}
 .ink{background:var(--ink);color:var(--bg)}
 .ink .lead,.ink .note{color:light-dark(#b4d3de,#3d5d69)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}fieldset{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr)}}
+header.band{background:#0a2540;color:#fff;border-bottom:4px solid #8fd3ff;padding-bottom:clamp(20px,3vw,36px)!important}
+header .lead{color:#cfe6f7}
+header .famille{display:inline-block;margin-bottom:10px;color:#8fd3ff;text-decoration:none;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+header .famille:hover,header .famille:focus-visible{text-decoration:underline}
+header .famille:focus-visible{outline:3px solid #8fd3ff;outline-offset:2px}
 </style>
 <script src="js/stack.js" defer></script>
 </head>
 <body>
 
-<header class="band" style="padding-bottom:0">
+<header class="band">
 <div class="wrap">
+<a class="famille" href="https://j-dubreuil.github.io/?c=outils-gestion-entreprise">Outils de gestion d'entreprise</a>
 <h1 id="verdict">Quel statut pour une activité soumise à TVA ?</h1>
 <p class="lead" id="sub"></p>
 </div>
