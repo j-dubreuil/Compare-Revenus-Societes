@@ -1,0 +1,10 @@
+# Seuls les fichiers du site sont publiés sur Cloudflare.
+.git
+.assetsignore
+.nojekyll
+.wrangler
+node_modules
+wrangler.jsonc
+README.md
+SECURITY.md
+LICENSE
