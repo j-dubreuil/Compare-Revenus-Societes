@@ -59,6 +59,8 @@ Faites valider le choix par un expert-comptable, et la compatibilité de l'activ
 | `index.html` | Page et styles |
 | `js/app.js` | Moteur de calcul et affichage |
 | `js/stack.js` | Mise en forme des tableaux sur mobile |
+| `sondages.html` | Synthèse des sondages d'intentions de vote pour la présidentielle 2027 |
+| `js/sondages.js` | Chiffres des sondages (à modifier pour mettre la page à jour) et affichage |
 
 La page déclare une politique de sécurité du contenu (CSP) qui n'autorise que ses propres scripts et la police Google Fonts.
 
